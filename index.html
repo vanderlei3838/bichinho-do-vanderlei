@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bichinho do Vanderlei</title>
+<meta name="theme-color" content="#0b3b4a"><meta name="description" content="Cuide do seu bichinho virtual: alimente, dê banho, brinque, durma e jogue minijogos!">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#072a38,#0b3b4a 45%,#0e5a63);color:#fff;min-height:100dvh}
+.wrap{max-width:520px;margin:auto;padding:12px 12px 96px}
+header{display:flex;align-items:center;gap:10px}
+h1{font-size:22px;margin:4px 0;text-shadow:0 2px 10px #0008}
+.sub{opacity:.85;font-size:13px}
+.pill{background:#ffffff22;border:1px solid #ffffff33;border-radius:999px;padding:6px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stat{background:#ffffff1c;border:1px solid #ffffff2a;border-radius:14px;padding:8px 10px;font-size:13px;font-weight:700}
+.bar{height:10px;background:#0006;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd34d,#ffb020);transition:width .4s}
+.bar.green i{background:linear-gradient(90deg,#2ee6a8,#12b981)}
+.bar.blue i{background:linear-gradient(90deg,#38bdf8,#2563eb)}
+.bar.teal i{background:linear-gradient(90deg,#2dd4bf,#0d9488)}
+.room{position:relative;border-radius:26px;overflow:hidden;min-height:430px;border:2px solid #ffffff33;box-shadow:0 18px 40px #0007;background:linear-gradient(180deg,#aee9ff 0 58%,#8ed081 58% 100%);transition:background .4s}
+.room.kitchen{background:linear-gradient(180deg,#ffe8b3 0 58%,#d99a5b 58%)}
+.room.bath{background:linear-gradient(180deg,#bdefff 0 58%,#7dd3fc 58%)}
+.room.bed{background:linear-gradient(180deg,#1e2a5a 0 58%,#3b2f63 58%)}
+.room.play{background:linear-gradient(180deg,#c7f9cc 0 58%,#57cc99 58%)}
+.room.shop{background:linear-gradient(180deg,#fff3c4 0 58%,#f4a261 58%)}
+.decor{position:absolute;font-size:44px;filter:drop-shadow(0 4px 4px #0004)}
+.bubble{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff;color:#123;border-radius:18px;padding:10px 14px;font-weight:800;max-width:86%;text-align:center;box-shadow:0 8px 20px #0005;z-index:5}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.petWrap{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);width:250px;height:250px;cursor:pointer;z-index:3}
+.pet{width:100%;height:100%;animation:bob 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-10px) scale(1.02,.98)}}
+.pet.jump{animation:jump .6s ease}
+@keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-55px) scale(.96,1.05)}100%{transform:translateY(0)}}
+.pet.sleeping{animation:sleepy 3s ease-in-out infinite}
+@keyframes sleepy{0%,100%{transform:scale(1,1)}50%{transform:scale(1.04,.94)}}
+.shadow{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);width:190px;height:26px;background:#0005;border-radius:50%;filter:blur(4px)}
+.fx{position:absolute;font-size:30px;z-index:6;pointer-events:none;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-110px) rotate(20deg);opacity:0}}
+.panel{background:#ffffff1c;border:1px solid #ffffff2a;border-radius:20px;padding:14px;margin-top:12px}
+.panel h2{margin:0 0 10px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:0;border-radius:16px;padding:13px 8px;font-size:15px;font-weight:900;cursor:pointer;background:linear-gradient(180deg,#ffd34d,#ff9f1a);color:#3a2400;box-shadow:0 5px 0 #b96a00;active:translateY(2px)}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b96a00}
+button.teal{background:linear-gradient(180deg,#2ee6a8,#0ea47a);color:#033;box-shadow:0 5px 0 #067a5b}
+button.blue{background:linear-gradient(180deg,#7dd3fc,#0284c7);color:#fff;box-shadow:0 5px 0 #075985}
+button.ghost{background:#ffffff26;color:#fff;box-shadow:none;border:1px solid #ffffff44}
+button:disabled{opacity:.45}
+button small{display:block;font-size:12px;font-weight:800;opacity:.85}
+nav{position:fixed;left:0;right:0;bottom:0;background:#06222ee8;backdrop-filter:blur(10px);display:flex;justify-content:center;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;max-width:92px;padding:9px 2px;font-size:12px;border-radius:14px;background:#ffffff1a;color:#fff;box-shadow:none}
+nav button.on{background:linear-gradient(180deg,#ffd34d,#ff9f1a);color:#3a2400}
+nav button span{display:block;font-size:22px}
+input{width:100%;padding:12px;border-radius:14px;border:2px solid #ffffff44;background:#0005;color:#fff;font-size:16px;font-weight:700}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:48px;height:48px;border-radius:50%;border:3px solid #fff8;padding:0;box-shadow:none}
+.swatch.on{outline:4px solid #ffd34d}
+#gameArea{position:relative;height:320px;border-radius:18px;background:linear-gradient(180deg,#123f67,#0b3b4a);overflow:hidden;border:2px solid #ffffff33}
+.star{position:absolute;font-size:42px;background:none;box-shadow:none;padding:0;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(360px) rotate(180deg)}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#123;font-weight:900;padding:11px 16px;border-radius:999px;box-shadow:0 10px 25px #0007;z-index:50;display:none;max-width:92%;text-align:center}
+.hidden{display:none!important}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.muted{opacity:.85;font-size:13px;line-height:1.45}
+</style></head><body>
+<div class="wrap">
+<header><div style="flex:1"><h1>🐾 Bichinho do Vanderlei</h1><div class="sub">Seu pet virtual pra cuidar todo dia</div></div>
+<div class="pill">🪙 <span id="coins">0</span></div><div class="pill">⭐ Nv <span id="level">1</span></div></header>
+
+<div class="stats">
+<div class="stat">🍔 Fome<div class="bar"><i id="bHunger"></i></div></div>
+<div class="stat">🫧 Limpeza<div class="bar blue"><i id="bClean"></i></div></div>
+<div class="stat">😴 Energia<div class="bar teal"><i id="bEnergy"></i></div></div>
+<div class="stat">🎈 Alegria<div class="bar green"><i id="bFun"></i></div></div>
+</div>
+<div class="stat" style="margin-bottom:12px">✨ Experiência — faltam <span id="xpLeft"></span> XP pro próximo nível<div class="bar"><i id="bXp"></i></div></div>
+
+<section class="room" id="room">
+<div id="decor"></div>
+<div class="bubble" id="bubble">Oi! Eu sou seu bichinho! 🐾</div>
+<div class="shadow"></div>
+<div class="petWrap" id="petWrap" title="Toque pra fazer carinho">
+<svg class="pet" id="petSvg" viewBox="0 0 260 260" aria-label="Bichinho">
+<ellipse id="body" cx="130" cy="150" rx="92" ry="96" fill="#2ec4b6"/>
+<ellipse cx="130" cy="185" rx="52" ry="48" fill="#ffffff55"/>
+<ellipse cx="52" cy="205" rx="26" ry="16" fill="#00000022"/><ellipse cx="208" cy="205" rx="26" ry="16" fill="#00000022"/>
+<circle cx="92" cy="128" r="17" fill="#fff"/><circle cx="168" cy="128" r="17" fill="#fff"/>
+<circle id="eyeL" cx="94" cy="131" r="8" fill="#123"/><circle id="eyeR" cx="166" cy="131" r="8" fill="#123"/>
+<circle cx="97" cy="127" r="3" fill="#fff"/><circle cx="169" cy="127" r="3" fill="#fff"/>
+<path id="mouth" d="M105 168 Q130 190 155 168" stroke="#123" stroke-width="7" fill="none" stroke-linecap="round"/>
+<circle cx="66" cy="160" r="13" fill="#ffb70388"/><circle cx="194" cy="160" r="13" fill="#ffb70388"/>
+<g id="accHat" class="hidden"><path d="M82 62 Q130 8 178 62 L186 72 L74 72 Z" fill="#ff9f1a"/><rect x="70" y="68" width="120" height="14" rx="7" fill="#e36414"/></g>
+<g id="accCrown" class="hidden"><path d="M84 66 L96 30 L118 56 L130 24 L144 56 L164 30 L176 66 Z" fill="#ffd34d" stroke="#d99a00" stroke-width="4"/></g>
+<g id="accGlasses" class="hidden"><circle cx="92" cy="128" r="27" fill="none" stroke="#123" stroke-width="6"/><circle cx="168" cy="128" r="27" fill="none" stroke="#123" stroke-width="6"/><path d="M119 128 H141" stroke="#123" stroke-width="6"/></g>
+<g id="accBow" class="hidden"><path d="M130 48 L92 28 Q84 52 96 66 Z M130 48 L168 28 Q176 52 164 66 Z" fill="#ff9f1a"/><circle cx="130" cy="48" r="11" fill="#e36414"/></g>
+</svg></div>
+</section>
+
+<div class="panel" id="panel"></div>
+<button class="teal hidden" id="installBtn" style="width:100%;margin-top:12px">📲 Instalar aplicativo</button>
+<p class="muted" style="text-align:center">O progresso fica salvo neste celular. Volte todo dia pra cuidar dele!</p>
+</div>
+<div class="toast" id="toast"></div>
+<nav id="nav"></nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const FOODS=[["🍎","Maçã",5,18],["🍌","Banana",8,24],["🍔","Lanche",18,45],["🍕","Pizza",25,60],["🍰","Bolo",15,38],["🥛","Leite",10,28],["🍓","Morango",12,32],["🍗","Frango",22,55],["🧀","Queijo",14,36]];
+const ACCESS=[["none","Sem nada",0],["hat","🧢 Boné",60],["glasses","🕶️ Óculos",80],["bow","🎀 Laço laranja",70],["crown","👑 Coroa",200]];
+const COLORS=[["#2ec4b6","Verde-água"],["#ffb703","Amarelo"],["#4cc9f0","Azul"],["#90be6d","Verde"],["#f4845f","Laranja"],["#9b7ede","Roxo"],["#e9c46a","Dourado"],["#a8dadc","Celeste"]];
+let S=JSON.parse(localStorage.getItem("bichinhoVanderlei")||"null")||{name:"Bichinho",hunger:75,clean:80,energy:85,fun:70,coins:120,xp:0,level:1,color:"#2ec4b6",acc:"none",owned:["none"],last:Date.now(),sleeping:false};
+let room="home", gameTimer=null, gameScore=0, gameOn=false;
+// decay while away
+(function(){let h=Math.min(24,(Date.now()-S.last)/3600000);S.hunger-=h*3;S.clean-=h*2;S.energy-=h*2.5;S.fun-=h*2.5;clamp();})();
+function clamp(){["hunger","clean","energy","fun"].forEach(k=>S[k]=Math.max(0,Math.min(100,S[k])))}
+function save(){S.last=Date.now();localStorage.setItem("bichinhoVanderlei",JSON.stringify(S))}
+function say(t){$("bubble").textContent=t}
+function toast(t){let e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2400)}
+function beep(f=660){try{let c=beep.c||(beep.c=new(window.AudioContext||window.webkitAudioContext)());let o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.26)}catch(e){}}
+function fx(emoji,n=6){for(let i=0;i<n;i++){let s=document.createElement("span");s.className="fx";s.textContent=emoji;s.style.left=(30+Math.random()*40)+"%";s.style.bottom=(180+Math.random()*60)+"px";$("room").appendChild(s);setTimeout(()=>s.remove(),1500)}}
+function gainXp(n){S.xp+=n;let need=S.level*100;while(S.xp>=need){S.xp-=need;S.level++;S.coins+=50;need=S.level*100;toast("🎉 Subiu pro nível "+S.level+"! +50 moedas");fx("🎉",10);beep(880)}}
+function render(){
+ clamp();$("coins").textContent=S.coins;$("level").textContent=S.level;
+ $("bHunger").style.width=S.hunger+"%";$("bClean").style.width=S.clean+"%";$("bEnergy").style.width=S.energy+"%";$("bFun").style.width=S.fun+"%";
+ let need=S.level*100;$("bXp").style.width=(S.xp/need*100)+"%";$("xpLeft").textContent=need-S.xp;
+ $("body").setAttribute("fill",S.color);
+ ["Hat","Crown","Glasses","Bow"].forEach(a=>$("acc"+a).classList.add("hidden"));
+ if(S.acc!=="none")$("acc"+S.acc[0].toUpperCase()+S.acc.slice(1)).classList.remove("hidden");
+ $("petSvg").classList.toggle("sleeping",S.sleeping);
+ let sad=S.hunger<25||S.clean<25||S.energy<25||S.fun<25;
+ $("mouth").setAttribute("d",S.sleeping?"M115 175 Q130 182 145 175":sad?"M105 182 Q130 162 155 182":"M105 168 Q130 190 155 168");
+ save();renderPanel();
+}
+const ROOMS=[["home","🏠","Início"],["kitchen","🍔","Comer"],["bath","🫧","Banho"],["bed","😴","Dormir"],["play","🎮","Brincar"],["shop","🛍️","Loja"]];
+const DECOR={home:"☁️|12px|18px;🌳|8px|auto;☀️|auto|18px",kitchen:"🍳|14px|16px;🧊|auto|16px;🪟|46%|10px",bath:"🛁|10px|auto;🫧|auto|20px;🚿|46%|8px",bed:"🌙|14px|16px;⭐|auto|22px;🛏️|8px|auto",play:"⚽|12px|auto;🪁|auto|16px;🌈|42%|6px",shop:"🏪|12px|14px;🎈|auto|18px;👕|44%|10px"};
+function setRoom(r){room=r;$("room").className="room "+(r==="home"?"":r);
+ $("decor").innerHTML=DECOR[r].split(";").map(d=>{let[e,l,t]=d.split("|");return `<span class="decor" style="${l!=="auto"?"left:"+l:"right:14px"};${t!=="auto"?"top:"+t:"bottom:70px"}">${e}</span>`}).join("");
+ $("nav").innerHTML=ROOMS.map(([id,ic,n])=>`<button class="${id===r?"on":""}" onclick="setRoom('${id}')"><span>${ic}</span>${n}</button>`).join("");
+ const msgs={home:`Oi! Eu sou o ${S.name}! 🐾`,kitchen:"Que fome! Me dá comidinha? 🍔",bath:"Hora do banho! 🫧",bed:S.sleeping?"Zzz... 💤":"Tô com soninho... 😴",play:"Vamos brincar e ganhar moedas! 🎮",shop:"Quero ficar bonito! 🛍️"};
+ say(msgs[r]);renderPanel();
+}
+function renderPanel(){
+ let p=$("panel");
+ if(room==="home"){p.innerHTML=`<h2>🐾 ${S.name} — Nível ${S.level}</h2>
+ <p class="muted">${statusText()}</p>
+ <div class="grid2"><button onclick="pet()">💛 Fazer carinho</button><button class="teal" onclick="setRoom('play')">🎮 Jogar e ganhar moedas</button>
+ <button class="blue" onclick="setRoom('kitchen')">🍔 Alimentar</button><button onclick="daily()">🎁 Presente do dia</button></div>
+ <h2 style="margin-top:16px">✏️ Nome do bichinho</h2><div class="row"><input id="nameIn" maxlength="16" value="${S.name}"><button class="teal" style="flex:0 0 110px" onclick="rename()">Salvar</button></div>`}
+ else if(room==="kitchen"){p.innerHTML=`<h2>🍽️ O que ele vai comer?</h2><div class="grid">${FOODS.map((f,i)=>`<button onclick="feed(${i})" ${S.coins<f[2]?"disabled":""}>${f[0]} ${f[1]}<small>🪙 ${f[2]} • +${f[3]} fome</small></button>`).join("")}</div><p class="muted">Sem moedas? Jogue minijogos em Brincar pra ganhar!</p>`}
+ else if(room==="bath"){p.innerHTML=`<h2>🫧 Banho</h2><div class="grid2"><button class="blue" onclick="bath()">🚿 Dar banho</button><button class="teal" onclick="brush()">🪥 Escovar os dentes</button></div><p class="muted">Banho deixa ele limpinho e feliz.</p>`}
+ else if(room==="bed"){p.innerHTML=`<h2>😴 Dormir</h2>${S.sleeping?`<button class="teal" style="width:100%" onclick="wake()">☀️ Acordar o ${S.name}</button><p class="muted">Ele está dormindo e recuperando energia...</p>`:`<button style="width:100%" onclick="sleep()">🌙 Colocar pra dormir</button><p class="muted">Dormindo, a energia enche rapidinho.</p>`}`}
+ else if(room==="play"){p.innerHTML=`<h2>🎮 Minijogos — ganhe moedas!</h2>
+ <div class="grid"><button onclick="startGame('star')">⭐ Pegar estrelas<small>toque nas estrelas</small></button>
+ <button class="teal" onclick="startGame('bubble')">🫧 Estourar bolhas<small>toque nas bolhas</small></button>
+ <button class="blue" onclick="tapRace()">🏃 Corrida de toques<small>toque rápido!</small></button></div>
+ <div id="gameBox" style="margin-top:12px"></div>`}
+ else if(room==="shop"){p.innerHTML=`<h2>🎨 Cor do bichinho</h2><div class="swatches">${COLORS.map(c=>`<button class="swatch ${S.color===c[0]?"on":""}" style="background:${c[0]}" title="${c[1]}" onclick="setColor('${c[0]}')"></button>`).join("")}</div>
+ <h2 style="margin-top:16px">👑 Acessórios</h2><div class="grid2">${ACCESS.map(a=>{let own=S.owned.includes(a[0]);return `<button class="${S.acc===a[0]?"teal":""}" onclick="buyAcc('${a[0]}',${a[2]})">${a[1]}<small>${S.acc===a[0]?"usando agora":own?"usar":"🪙 "+a[2]}</small></button>`}).join("")}</div>`}
+}
+function statusText(){if(S.sleeping)return "💤 Dormindo... energia recuperando.";if(S.hunger<25)return "🍔 Ele está com muita fome! Alimente ele.";if(S.clean<25)return "🫧 Ele está sujinho! Hora do banho.";if(S.energy<25)return "😴 Ele está cansado! Coloque pra dormir.";if(S.fun<25)return "🎈 Ele está entediado! Brinque com ele.";return "😊 Ele está feliz e bem cuidado. Continue assim!"}
+function wakeCheck(){if(S.sleeping){toast("💤 Ele está dormindo. Acorde ele primeiro!");return true}return false}
+function pet(){if(wakeCheck())return;S.fun+=6;gainXp(4);fx("💛",7);say("Hehe, adoro carinho! 💛");beep(740);jump();render()}
+function jump(){let e=$("petSvg");e.classList.remove("jump");void e.offsetWidth;e.classList.add("jump")}
+$("petWrap").addEventListener("click",pet);
+function rename(){let v=$("nameIn").value.trim();if(v){S.name=v;say("Meu nome agora é "+v+"! 🐾");render()}}
+function feed(i){if(wakeCheck())return;let f=FOODS[i];if(S.coins<f[2])return toast("🪙 Moedas insuficientes! Jogue pra ganhar.");S.coins-=f[2];S.hunger+=f[3];S.fun+=4;gainXp(8);fx(f[0],7);say("Nhac nhac! "+f[1]+" delícia! 😋");beep(520);jump();render()}
+function bath(){if(wakeCheck())return;S.clean=100;S.fun+=8;gainXp(10);fx("🫧",12);say("Tô limpinho e cheiroso! 🫧");beep(600);jump();render()}
+function brush(){if(wakeCheck())return;S.clean=Math.min(100,S.clean+15);S.fun+=3;gainXp(5);fx("✨",7);say("Dentinhos brilhando! ✨");render()}
+function sleep(){S.sleeping=true;say("Boa noite... Zzz 💤");fx("💤",6);render()}
+function wake(){S.sleeping=false;say("Bom dia! Dormi super bem! ☀️");fx("☀️",6);jump();render()}
+function setColor(c){S.color=c;say("Adorei minha cor nova! 🎨");fx("🎨",6);render()}
+function buyAcc(id,price){if(S.owned.includes(id)){S.acc=id;say("Fiquei bonito? 😎");render();return}
+ if(S.coins<price)return toast("🪙 Faltam moedas! Jogue minijogos.");S.coins-=price;S.owned.push(id);S.acc=id;gainXp(15);fx("🎉",8);say("Uau, acessório novo! 👑");beep(880);render()}
+function daily(){let today=new Date().toDateString();if(S.daily===today)return toast("🎁 Presente de hoje já foi pego. Volte amanhã!");
+ S.daily=today;S.coins+=60;gainXp(10);fx("🎁",9);toast("🎁 +60 moedas do presente do dia!");say("Presente! Obrigado! 🎁");render()}
+// minigames
+function startGame(kind){if(wakeCheck())return;stopGame();gameOn=true;gameScore=0;
+ $("gameBox").innerHTML=`<p class="muted"><b>${kind==="star"?"⭐ Pegue as estrelas":"🫧 Estoure as bolhas"}!</b> Pontos: <b id="gs">0</b> • Tempo: <b id="gt">20</b>s</p><div id="gameArea"></div>`;
+ let t=20,area=$("gameArea");
+ gameTimer=setInterval(()=>{t--;$("gt").textContent=t;
+  let b=document.createElement("button");b.className="star";b.textContent=kind==="star"?"⭐":"🫧";
+  b.style.left=Math.random()*82+"%";b.style.top="-50px";b.style.animationDuration=(2.2+Math.random()*1.6)+"s";
+  b.onclick=()=>{gameScore++;$("gs").textContent=gameScore;beep(900);b.remove()};area.appendChild(b);setTimeout(()=>b.remove(),4200);
+  if(t<=0){stopGame();let coins=gameScore*3;S.coins+=coins;S.fun=Math.min(100,S.fun+25);S.energy-=8;gainXp(gameScore*2);
+   say("Foi divertido! 🎮");fx("🪙",9);render();$("gameBox").innerHTML=`<p><b>🏆 Fim de jogo!</b> ${gameScore} pontos = <b>+${coins} moedas</b> 🪙</p>`}
+ },700);
+}
+function setRoomKeepGame(){/* keep result visible: re-render stats only */}
+function stopGame(){if(gameTimer)clearInterval(gameTimer);gameTimer=null;gameOn=false}
+let taps=0,tapEnd=0;
+function tapRace(){if(wakeCheck())return;taps=0;tapEnd=Date.now()+10000;
+ $("gameBox").innerHTML=`<p class="muted"><b>🏃 Toque no botão o mais rápido que conseguir em 10 segundos!</b></p>
+ <button class="teal" style="width:100%;font-size:22px;padding:26px" onclick="tapHit(this)">TOQUE! 👆 <span id="taps">0</span></button>`;
+ setTimeout(()=>{if(Date.now()>=tapEnd-100){let coins=taps;S.coins+=coins;S.fun=Math.min(100,S.fun+20);S.energy-=10;gainXp(Math.floor(taps/2));
+  say("Ufa, corri muito! 🏃");fx("🪙",8);render();$("gameBox").innerHTML=`<p><b>🏆 ${taps} toques = +${coins} moedas</b> 🪙</p>`}},10100);
+}
+function tapHit(){if(Date.now()<tapEnd){taps++;$("taps").textContent=taps;if(taps%10===0)beep(800)}}
+// tick: decay / sleep recovery
+setInterval(()=>{if(S.sleeping){S.energy+=4;S.hunger-=0.6;if(S.energy>=100){S.energy=100;wake()}}
+ else{S.hunger-=0.35;S.clean-=0.22;S.energy-=0.28;S.fun-=0.3}
+ clamp();$("bHunger").style.width=S.hunger+"%";$("bClean").style.width=S.clean+"%";$("bEnergy").style.width=S.energy+"%";$("bFun").style.width=S.fun+"%";save()},30000);
+// install
+let deferred=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").classList.remove("hidden")});
+$("installBtn").onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").classList.add("hidden")}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+setRoom("home");render();
+</script></body></html>
